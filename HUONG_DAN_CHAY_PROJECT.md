@@ -1,4 +1,4 @@
-# HƯỚNG DẪN CHẠY PROJECT LẦN ĐẦU TIÊN — STORE E-COMMERCE
+# HƯỚNG DẪN CHẠY PROJECT LẦN ĐẦU TIÊN TRÊN WINDOWS (VS CODE)
 
 > **Hệ thống:** Website Thương Mại Điện Tử Thời Trang Nam **STORE**  
 > **Repository GitHub:** https://github.com/Nitnhung/Store.git  
@@ -7,75 +7,74 @@
 
 ---
 
-## 1. Yêu cầu môi trường trước khi chạy
+## 1. Cài đặt phần mềm cần thiết trên Windows
 
-Máy tính cần cài đặt sẵn:
-- **Git**
-- **Node.js** (v18 trở lên) và **npm**
-- **PostgreSQL** (mặc định cổng `5432`)
-- **DBeaver** *(tùy chọn, dùng để xem trực quan các bảng dữ liệu)*
+Trước khi chạy dự án lần đầu, đảm bảo máy Windows đã cài:
+1. **Visual Studio Code (VS Code):** https://code.visualstudio.com/
+2. **Git for Windows:** https://git-scm.com/download/win
+3. **Node.js (bản LTS — v18 trở lên):** https://nodejs.org/
+4. **PostgreSQL cho Windows:** https://www.postgresql.org/download/windows/  
+   *(Trong lúc cài PostgreSQL, đặt mật khẩu tài khoản `postgres` là **`postgres`** và giữ nguyên cổng mặc định **`5432`** để khớp sẵn với code).*
+5. **DBeaver Community** *(dùng để xem dữ liệu bảng trực quan)*: https://dbeaver.io/download/
 
-Kiểm tra nhanh trên Terminal:
-```bash
+> **Mẹo mở Terminal trong VS Code:** Nhấn tổ hợp phím **`Ctrl + ~`** (phím ngay dưới phím `Esc`) hoặc chọn menu **Terminal → New Terminal** (mặc định là **PowerShell**).
+
+Kiểm tra nhanh môi trường trong Terminal của VS Code:
+```powershell
 git --version
 node -v
 npm -v
 ```
 
+> **Lưu ý quan trọng trên Windows PowerShell:** Nếu chạy `npm` bị báo lỗi đỏ `running scripts is disabled on this system`, hãy chạy lệnh sau **1 lần duy nhất** rồi thử lại:
+> ```powershell
+> Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+> ```
+
 ---
 
-## 2. Toàn bộ lệnh chạy trên Terminal cho lần đầu tiên (Từ lúc Clone code)
+## 2. Toàn bộ lệnh chạy trên Terminal VS Code cho lần đầu tiên
 
-Thực hiện lần lượt từng bước dưới đây trên Terminal:
-
-### Bước 1: Clone mã nguồn từ GitHub về máy
-```bash
+### Bước 1: Clone mã nguồn từ GitHub và mở bằng VS Code
+Mở Terminal (PowerShell hoặc VS Code Terminal) tại thư mục bạn muốn lưu code (ví dụ `Desktop` hoặc ổ `D:\`), sau đó chạy từng dòng:
+```powershell
 git clone https://github.com/Nitnhung/Store.git
 cd Store
+code .
 ```
+*(Lệnh `code .` sẽ tự mở thư mục `Store` trong VS Code. Từ bước tiếp theo, bạn mở Terminal ngay bên trong cửa sổ VS Code mới mở bằng phím `Ctrl + ~`).*
 
 ---
 
-### Bước 2: Cài đặt PostgreSQL & Tạo Database `icondenim_store`
+### Bước 2: Tạo Database `icondenim_store` trên PostgreSQL
 
-#### Trên Ubuntu / Linux:
-```bash
-# Cài đặt và bật dịch vụ PostgreSQL
-sudo apt update
-sudo apt install -y postgresql postgresql-contrib
-sudo systemctl enable --now postgresql
+Chọn **1 trong 2 cách** dưới đây:
 
-# Đặt mật khẩu tài khoản postgres là 'postgres' và tạo database 'icondenim_store'
-sudo -u postgres psql -c "ALTER USER postgres WITH PASSWORD 'postgres';"
-sudo -u postgres psql -c "CREATE DATABASE icondenim_store;"
-
-# Kiểm tra lại danh sách database (nhấn phím 'q' để thoát)
-sudo -u postgres psql -c "\l"
-```
-
-#### Trên Windows (nếu chạy trên máy Windows):
-1. Cài đặt **PostgreSQL** (đặt mật khẩu cho user `postgres` là `postgres`, cổng `5432`).
-2. Mở **PowerShell** hoặc **Command Prompt** (hoặc tạo trực tiếp bằng DBeaver / pgAdmin):
+#### Cách A — Tạo nhanh bằng lệnh trong Terminal VS Code:
 ```powershell
 psql -U postgres -c "CREATE DATABASE icondenim_store;"
 ```
+*(Nhập mật khẩu `postgres` khi được hỏi).*
+
+> *Nếu PowerShell báo lỗi `psql is not recognized` (chưa thêm vào PATH), dùng lệnh sau — thay `16` bằng phiên bản PostgreSQL bạn đã cài như `15`, `16`, `17`:*
+> ```powershell
+> & "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -c "CREATE DATABASE icondenim_store;"
+> ```
+
+#### Cách B — Tạo trực quan bằng DBeaver (dễ nhất nếu chưa quen lệnh):
+1. Mở **DBeaver** → bấm **New Database Connection** (`Ctrl + Shift + N`) → chọn **PostgreSQL** → **Next**.
+2. Nhập: **Host:** `localhost` | **Port:** `5432` | **Database:** `postgres` | **Username:** `postgres` | **Password:** `postgres` → **Finish**.
+3. Mở kết nối vừa tạo → chuột phải vào mục **Databases** → chọn **Create New Database** → đặt tên là **`icondenim_store`** → bấm **OK**.
 
 ---
 
-### Bước 3: Tạo file cấu hình biến môi trường `BE/.env`
-
-Vì file `.env` không được đẩy lên Git để bảo mật, bạn cần sao chép từ file mẫu `BE/.env.example`:
-
-- **Trên Linux / macOS:**
-```bash
-cp BE/.env.example BE/.env
-```
-- **Trên Windows (PowerShell / CMD):**
+### Bước 3: Tạo file cấu hình `BE/.env`
+Chạy lệnh sau tại thư mục gốc `Store` trong Terminal VS Code:
 ```powershell
-copy BE\.env.example BE\.env
+Copy-Item BE\.env.example BE\.env
 ```
 
-Nội dung mặc định của `BE/.env` (đã khớp sẵn với Bước 2):
+Mở file `BE/.env` để kiểm tra (mặc định đã khớp sẵn với PostgreSQL cài ở trên):
 ```env
 PORT=5000
 JWT_SECRET=supersecretkey_change_in_production
@@ -86,76 +85,72 @@ PGDATABASE=icondenim_store
 PGUSER=postgres
 PGPASSWORD=postgres
 ```
-> *Lưu ý:* Nếu mật khẩu PostgreSQL trên máy bạn khác `postgres`, hãy sửa lại dòng `PGPASSWORD=...` trong file `BE/.env`.
+*(Nếu lúc cài PostgreSQL bạn đặt mật khẩu khác `postgres`, hãy sửa lại dòng `PGPASSWORD=...` cho khớp).*
 
 ---
 
-### Bước 4: Cài đặt các gói thư viện (`npm install`)
-
-Đứng tại thư mục gốc `Store/`, chạy lần lượt để cài thư viện cho Backend và Frontend:
-```bash
-# Cài thư viện Backend
+### Bước 4: Cài đặt thư viện cho Backend và Frontend (`npm install`)
+Chạy lần lượt các lệnh sau tại thư mục gốc `Store` trong Terminal VS Code:
+```powershell
 cd BE
 npm install
-
-# Quay lại thư mục gốc và cài thư viện Frontend
-cd ../FE
+cd ..\FE
 npm install
-
-# Quay lại thư mục gốc
 cd ..
 ```
 
 ---
 
-### Bước 5: Chạy Backend và Frontend
+### Bước 5: Chạy Backend và Frontend trong VS Code
 
-Mở **2 cửa sổ Terminal** cùng đứng tại thư mục gốc `Store/`:
+Trong khung Terminal của VS Code, bạn cần mở **2 tab Terminal song song** (bấm vào biểu tượng dấu **`+`** ở góc trên bên phải khung Terminal để mở tab thứ 2):
 
 #### Terminal 1 — Chạy Backend (Cổng 5000)
-```bash
+```powershell
 cd BE
 npm run dev
 ```
-*(Hoặc `npm start` nếu không cần chế độ tự động khởi động lại khi sửa code).*
-
-Khi chạy lần đầu thành công, Backend sẽ **tự động**:
-- Tạo đủ 5 bảng dữ liệu (`users`, `categories`, `products`, `orders`, `order_items`).
-- Tạo tài khoản Quản trị viên mặc định (`admin@store.com` / `admin123`).
-- Nạp sẵn 4 danh mục và 30 sản phẩm thời trang STORE vào PostgreSQL.
+Khi chạy lần đầu thành công, Terminal 1 sẽ tự động khởi tạo CSDL và in ra:
+- `🚀 STORE Backend Server đang chạy tại: http://localhost:5000`
+- `✅ Đã tạo tài khoản Admin mặc định: admin@store.com / admin123`
+- `✅ Đã nạp thành công 30 sản phẩm thời trang STORE vào PostgreSQL!`
 
 #### Terminal 2 — Chạy Frontend (Cổng 5173)
-```bash
+Bấm dấu **`+`** mở Terminal mới trong VS Code, rồi chạy:
+```powershell
 cd FE
 npm run dev
 ```
-
-#### Hoặc chạy gộp cả Backend & Frontend trong 1 lệnh duy nhất (Linux / macOS):
-```bash
-(cd BE && npm run dev) & (cd FE && npm run dev)
-```
+Khi thấy dòng `➜ Local: http://localhost:5173/` là đã chạy xong!
 
 ---
 
-## 3. Tóm tắt chuỗi lệnh chạy nhanh từ đầu đến cuối (Ubuntu / Linux)
+## 3. Tóm tắt chuỗi lệnh copy-paste nhanh trên PowerShell (VS Code)
 
-Bạn có thể copy lần lượt 2 khối lệnh sau nếu cài đặt mới hoàn toàn trên máy Ubuntu:
-
-```bash
-# 1. Clone code, cài PostgreSQL, tạo DB, tạo .env và cài thư viện
-git clone https://github.com/Nitnhung/Store.git && cd Store
-sudo apt update && sudo apt install -y postgresql postgresql-contrib
-sudo systemctl enable --now postgresql
-sudo -u postgres psql -c "ALTER USER postgres WITH PASSWORD 'postgres';"
-sudo -u postgres psql -c "CREATE DATABASE icondenim_store;"
-cp BE/.env.example BE/.env
-(cd BE && npm install) && (cd FE && npm install)
+**Bước chuẩn bị (chạy 1 lần duy nhất tại Terminal 1):**
+```powershell
+git clone https://github.com/Nitnhung/Store.git
+cd Store
+Copy-Item BE\.env.example BE\.env
+cd BE
+npm install
+cd ..\FE
+npm install
+cd ..
 ```
+*(Đảm bảo đã tạo database `icondenim_store` theo Bước 2).*
 
-```bash
-# 2. Chạy đồng thời cả Backend (5000) và Frontend (5173)
-(cd BE && npm run dev) & (cd FE && npm run dev)
-```
+**Khởi chạy Server:**
+- **Terminal 1 (Backend):**
+  ```powershell
+  cd BE
+  npm run dev
+  ```
+- **Terminal 2 (Frontend — bấm dấu `+` mở tab mới trong VS Code):**
+  ```powershell
+  cd FE
+  npm run dev
+  ```
 
 ---
 
@@ -163,53 +158,67 @@ cp BE/.env.example BE/.env
 
 | Thành phần | Đường dẫn | Ghi chú |
 | :--- | :--- | :--- |
-| **Giao diện Website (FE)** | `http://localhost:5173` | Trang mua sắm khách hàng & quản trị Admin |
+| **Giao diện Website (FE)** | `http://localhost:5173` | Mở bằng Chrome / Edge để xem và mua hàng |
 | **API Backend (BE)** | `http://localhost:5000` | Máy chủ RESTful API |
-| **Kiểm tra trạng thái API** | `http://localhost:5000/api/health` | Trả về `{"status":"ok",...}` khi server hoạt động |
+| **Kiểm tra trạng thái API** | `http://localhost:5000/api/health` | Trả về `{"status":"ok",...}` khi server đang chạy |
 
 **Tài khoản Quản trị viên (Admin) mặc định:**
 - **Email:** `admin@store.com`
 - **Mật khẩu:** `admin123`
-- Sau khi đăng nhập Admin, chọn mục **⚙️ QUẢN TRỊ ADMIN** trên thanh menu (hoặc vào `http://localhost:5173/admin`) để quản lý sản phẩm và duyệt đơn hàng.
+- Đăng nhập xong, chọn **⚙️ QUẢN TRỊ ADMIN** trên thanh menu (hoặc mở `http://localhost:5173/admin`) để quản lý sản phẩm và đơn hàng.
 
 ---
 
-## 5. Kết nối & Xem dữ liệu trên DBeaver
+## 5. Kết nối và xem bảng dữ liệu trên DBeaver
 
 1. Mở **DBeaver** → bấm **New Database Connection** (`Ctrl + Shift + N`).
-2. Chọn **PostgreSQL** → bấm **Next**.
-3. Nhập thông số:
+2. Chọn **PostgreSQL** → **Next**.
+3. Điền thông số:
    - **Host:** `localhost`
    - **Port:** `5432`
    - **Database:** `icondenim_store`
    - **Username:** `postgres`
    - **Password:** `postgres`
-4. Bấm **Test Connection** (nếu hiện yêu cầu tải Driver thì bấm **Download**) → thấy **Connected** → bấm **Finish**.
-5. Mở nhánh `icondenim_store` → `Schemas` → `public` → `Tables` để xem 5 bảng: `users`, `categories`, `products`, `orders`, `order_items`.
+4. Bấm **Test Connection** (nếu hiện thông báo tải Driver thì bấm **Download**) → thấy **Connected** → bấm **Finish**.
+5. Mở theo đường dẫn: `icondenim_store` → `Schemas` → `public` → `Tables` để xem đủ 5 bảng: `users`, `categories`, `products`, `orders`, `order_items`.
 
 ---
 
-## 6. Những lần chạy tiếp theo (Sau khi đã cài xong)
+## 6. Những lần chạy tiếp theo (Từ lần thứ 2 trở đi)
 
-Từ lần thứ 2 trở đi, bạn **không cần** clone hay `npm install` nữa, chỉ cần đứng tại thư mục `Store/` và chạy:
+Khi đã cài đặt xong, các lần sau bạn chỉ cần mở thư mục `Store` bằng VS Code, mở 2 tab Terminal (`Ctrl + ~`) và chạy:
 
-```bash
-# Bật PostgreSQL (nếu máy vừa khởi động lại)
-sudo systemctl start postgresql
-
-# Terminal 1: Chạy Backend
-cd BE && npm run dev
-
-# Terminal 2: Chạy Frontend
-cd FE && npm run dev
-```
+- **Terminal 1:**
+  ```powershell
+  cd BE
+  npm run dev
+  ```
+- **Terminal 2:**
+  ```powershell
+  cd FE
+  npm run dev
+  ```
 
 ---
 
-## 7. Xử lý các lỗi thường gặp
+## 7. Xử lý các lỗi thường gặp trên Windows / VS Code
 
-1. **`connect ECONNREFUSED 127.0.0.1:5432`**: Dịch vụ PostgreSQL chưa bật → chạy `sudo systemctl start postgresql` rồi khởi động lại Backend.
-2. **`database "icondenim_store" does not exist`**: Chưa tạo database → chạy `sudo -u postgres psql -c "CREATE DATABASE icondenim_store;"`.
-3. **`password authentication failed for user "postgres"`**: Mật khẩu trong `BE/.env` không khớp PostgreSQL → chạy `sudo -u postgres psql -c "ALTER USER postgres WITH PASSWORD 'postgres';"` hoặc sửa `PGPASSWORD` trong `BE/.env`.
-4. **`EADDRINUSE :::5000` hoặc `Port 5173 is in use`**: Đã có Terminal khác đang chạy server → tắt Terminal cũ bằng `Ctrl + C`.
-5. **Cách dừng Server:** Nhấn `Ctrl + C` tại cửa sổ Terminal đang chạy Backend / Frontend.
+1. **Lỗi `npm : File ... cannot be loaded because running scripts is disabled on this system`:**
+   - Do PowerShell trên Windows chặn chạy script `.ps1`.
+   - Cách sửa: Chạy lệnh sau trong Terminal VS Code rồi chạy lại `npm`:
+     ```powershell
+     Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+     ```
+2. **Lỗi `connect ECONNREFUSED 127.0.0.1:5432`:**
+   - Do dịch vụ PostgreSQL chưa chạy.
+   - Cách sửa: Nhấn `Win + R` → gõ `services.msc` → Enter → tìm dịch vụ **`postgresql-x64-...`** → chuột phải chọn **Start**, sau đó chạy lại Backend.
+3. **Lỗi `database "icondenim_store" does not exist`:**
+   - Do chưa tạo database `icondenim_store`. Xem lại **Bước 2** ở trên để tạo.
+4. **Lỗi `password authentication failed for user "postgres"`:**
+   - Mật khẩu PostgreSQL trên máy khác với `postgres` trong `BE/.env`.
+   - Cách sửa: Mở file `BE/.env` và sửa `PGPASSWORD=` đúng với mật khẩu bạn đặt khi cài PostgreSQL, rồi lưu lại.
+5. **Lỗi `EADDRINUSE :::5000` hoặc `Port 5173 is in use`:**
+   - Đã có một Terminal khác đang chạy server trước đó.
+   - Cách sửa: Tắt tab Terminal cũ (hoặc nhấn `Ctrl + C`) rồi chạy lại.
+6. **Cách dừng Server:**
+   - Bấm vào tab Terminal đang chạy Backend/Frontend và nhấn **`Ctrl + C`** (nếu hỏi `Terminate batch job (Y/N)?` thì gõ `Y` rồi Enter).
