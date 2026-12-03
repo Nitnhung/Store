@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Frontend build output
+FE/dist/
+
+# Environment variables (dùng BE/.env.example làm mẫu)
+.env
+BE/.env
+FE/.env
+
+# Local SQLite database cũ & log files
+BE/store.db
+BE/store.db-shm
+BE/store.db-wal
+*.log
+
+# Uploaded user files (giữ lại thư mục qua .gitkeep)
+BE/uploads/*
+!BE/uploads/.gitkeep
+
+# OS & Editor temporary/lock files
+.DS_Store
+Thumbs.db
+.~lock.*
+*.swp
