@@ -1,74 +1,81 @@
-# HƯỚNG DẪN CÀI ĐẶT & CHẠY PROJECT — STORE E-COMMERCE
+# HƯỚNG DẪN CHẠY PROJECT LẦN ĐẦU TIÊN — STORE E-COMMERCE
 
 > **Hệ thống:** Website Thương Mại Điện Tử Thời Trang Nam **STORE**  
+> **Repository GitHub:** https://github.com/Nitnhung/Store.git  
 > **Chủ cửa hàng:** Thắng | **Hotline:** `0123456789` | **Email:** `thang@gmail.com`  
 > **Công nghệ:** React 18 + Vite (Frontend) | Node.js + Express 5 (Backend) | PostgreSQL + DBeaver (Database)
 
 ---
 
-## 1. Yêu cầu môi trường
+## 1. Yêu cầu môi trường trước khi chạy
 
-Trước khi chạy dự án, máy tính cần cài đặt sẵn:
-- **Node.js** (phiên bản 18 trở lên) và **npm**
-- **PostgreSQL** (mặc định chạy ở cổng `5432`)
-- **DBeaver** *(tùy chọn, dùng để xem và quản lý trực quan các bảng dữ liệu)*
+Máy tính cần cài đặt sẵn:
+- **Git**
+- **Node.js** (v18 trở lên) và **npm**
+- **PostgreSQL** (mặc định cổng `5432`)
+- **DBeaver** *(tùy chọn, dùng để xem trực quan các bảng dữ liệu)*
 
-Kiểm tra nhanh Node.js đã cài chưa:
+Kiểm tra nhanh trên Terminal:
 ```bash
+git --version
 node -v
 npm -v
 ```
 
 ---
 
-## 2. Cấu trúc thư mục dự án
+## 2. Toàn bộ lệnh chạy trên Terminal cho lần đầu tiên (Từ lúc Clone code)
 
-```text
-ASM/
-├── BE/                        # Mã nguồn Backend (Node.js + Express + PostgreSQL)
-│   ├── .env                   # File cấu hình PORT, JWT_SECRET và kết nối PostgreSQL
-│   ├── index.js               # Điểm khởi chạy server Backend (cổng 5000)
-│   └── src/                   # Database (db.js), middleware, routes, dữ liệu mẫu
-├── FE/                        # Mã nguồn Frontend (React + Vite)
-│   ├── index.html             # Trang HTML gốc
-│   └── src/                   # Components, Pages, Context, Axios API (cổng 5173)
-├── LOGIC_CODE_BE.md           # Tài liệu giải thích chi tiết toàn bộ logic Backend
-└── HUONG_DAN_CHAY_PROJECT.md  # File hướng dẫn chạy project (file này)
+Thực hiện lần lượt từng bước dưới đây trên Terminal:
+
+### Bước 1: Clone mã nguồn từ GitHub về máy
+```bash
+git clone https://github.com/Nitnhung/Store.git
+cd Store
 ```
 
 ---
 
-## 3. Bước 1: Cài đặt PostgreSQL & Tạo Database `icondenim_store`
+### Bước 2: Cài đặt PostgreSQL & Tạo Database `icondenim_store`
 
-### Trên Ubuntu / Linux
-1. Cài đặt và bật dịch vụ PostgreSQL:
+#### Trên Ubuntu / Linux:
 ```bash
+# Cài đặt và bật dịch vụ PostgreSQL
 sudo apt update
 sudo apt install -y postgresql postgresql-contrib
 sudo systemctl enable --now postgresql
-```
 
-2. Đặt mật khẩu user `postgres` thành `postgres` và tạo database `icondenim_store`:
-```bash
+# Đặt mật khẩu tài khoản postgres là 'postgres' và tạo database 'icondenim_store'
 sudo -u postgres psql -c "ALTER USER postgres WITH PASSWORD 'postgres';"
 sudo -u postgres psql -c "CREATE DATABASE icondenim_store;"
-```
 
-3. Kiểm tra database đã tạo thành công:
-```bash
+# Kiểm tra lại danh sách database (nhấn phím 'q' để thoát)
 sudo -u postgres psql -c "\l"
 ```
-*(Thấy dòng `icondenim_store` là thành công. Nhấn phím `q` để thoát màn hình `(END)`).*
 
-### Trên Windows (nếu chạy trên máy Windows)
-1. Tải và cài đặt PostgreSQL (khi cài đặt, đặt mật khẩu cho user `postgres` là `postgres`, giữ cổng mặc định `5432`).
-2. Mở **pgAdmin** hoặc **DBeaver** → kết nối tới `localhost:5432` → chuột phải vào **Databases** → chọn **Create → Database** → đặt tên là `icondenim_store`.
+#### Trên Windows (nếu chạy trên máy Windows):
+1. Cài đặt **PostgreSQL** (đặt mật khẩu cho user `postgres` là `postgres`, cổng `5432`).
+2. Mở **PowerShell** hoặc **Command Prompt** (hoặc tạo trực tiếp bằng DBeaver / pgAdmin):
+```powershell
+psql -U postgres -c "CREATE DATABASE icondenim_store;"
+```
 
 ---
 
-## 4. Bước 2: Kiểm tra cấu hình file `BE/.env`
+### Bước 3: Tạo file cấu hình biến môi trường `BE/.env`
 
-Mở file `BE/.env` và đảm bảo thông số khớp với PostgreSQL trên máy của bạn:
+Vì file `.env` không được đẩy lên Git để bảo mật, bạn cần sao chép từ file mẫu `BE/.env.example`:
+
+- **Trên Linux / macOS:**
+```bash
+cp BE/.env.example BE/.env
+```
+- **Trên Windows (PowerShell / CMD):**
+```powershell
+copy BE\.env.example BE\.env
+```
+
+Nội dung mặc định của `BE/.env` (đã khớp sẵn với Bước 2):
 ```env
 PORT=5000
 JWT_SECRET=supersecretkey_change_in_production
@@ -79,104 +86,130 @@ PGDATABASE=icondenim_store
 PGUSER=postgres
 PGPASSWORD=postgres
 ```
-> *Lưu ý:* Nếu bạn dùng PostgreSQL trên Cloud (Supabase, Neon, Railway...), chỉ cần bỏ dấu `#` ở dòng `DATABASE_URL=...` trong file `BE/.env` và dán chuỗi kết nối của bạn vào.
+> *Lưu ý:* Nếu mật khẩu PostgreSQL trên máy bạn khác `postgres`, hãy sửa lại dòng `PGPASSWORD=...` trong file `BE/.env`.
 
 ---
 
-## 5. Bước 3: Cài đặt thư viện (Chỉ cần làm 1 lần trên máy mới)
+### Bước 4: Cài đặt các gói thư viện (`npm install`)
 
-Đứng tại thư mục gốc của project (`ASM/`), chạy:
+Đứng tại thư mục gốc `Store/`, chạy lần lượt để cài thư viện cho Backend và Frontend:
 ```bash
-cd BE && npm install
-cd ../FE && npm install
+# Cài thư viện Backend
+cd BE
+npm install
+
+# Quay lại thư mục gốc và cài thư viện Frontend
+cd ../FE
+npm install
+
+# Quay lại thư mục gốc
+cd ..
 ```
 
 ---
 
-## 6. Bước 4: Khởi chạy Project
+### Bước 5: Chạy Backend và Frontend
 
-Mở **2 cửa sổ Terminal** đứng tại thư mục gốc `ASM/`:
+Mở **2 cửa sổ Terminal** cùng đứng tại thư mục gốc `Store/`:
 
-### Terminal 1 — Chạy Backend (Cổng 5000)
+#### Terminal 1 — Chạy Backend (Cổng 5000)
 ```bash
 cd BE
 npm run dev
 ```
-*(Hoặc chạy `npm start` nếu không cần chế độ tự động reload khi sửa code).*
+*(Hoặc `npm start` nếu không cần chế độ tự động khởi động lại khi sửa code).*
 
-Khi chạy thành công lần đầu, Backend sẽ **tự động**:
-- Tạo đủ 5 bảng trong PostgreSQL (`users`, `categories`, `products`, `orders`, `order_items`).
+Khi chạy lần đầu thành công, Backend sẽ **tự động**:
+- Tạo đủ 5 bảng dữ liệu (`users`, `categories`, `products`, `orders`, `order_items`).
 - Tạo tài khoản Quản trị viên mặc định (`admin@store.com` / `admin123`).
-- Nạp 4 danh mục và 30 sản phẩm thời trang mẫu cho STORE.
+- Nạp sẵn 4 danh mục và 30 sản phẩm thời trang STORE vào PostgreSQL.
 
-### Terminal 2 — Chạy Frontend (Cổng 5173)
+#### Terminal 2 — Chạy Frontend (Cổng 5173)
 ```bash
 cd FE
 npm run dev
 ```
 
-### Mẹo: Chạy gộp cả 2 trong 1 lệnh duy nhất (Linux/macOS)
+#### Hoặc chạy gộp cả Backend & Frontend trong 1 lệnh duy nhất (Linux / macOS):
 ```bash
 (cd BE && npm run dev) & (cd FE && npm run dev)
 ```
 
 ---
 
-## 7. Bước 5: Truy cập Website & Tài khoản sử dụng
+## 3. Tóm tắt chuỗi lệnh chạy nhanh từ đầu đến cuối (Ubuntu / Linux)
 
-Sau khi cả 2 server đã chạy, mở trình duyệt:
+Bạn có thể copy lần lượt 2 khối lệnh sau nếu cài đặt mới hoàn toàn trên máy Ubuntu:
+
+```bash
+# 1. Clone code, cài PostgreSQL, tạo DB, tạo .env và cài thư viện
+git clone https://github.com/Nitnhung/Store.git && cd Store
+sudo apt update && sudo apt install -y postgresql postgresql-contrib
+sudo systemctl enable --now postgresql
+sudo -u postgres psql -c "ALTER USER postgres WITH PASSWORD 'postgres';"
+sudo -u postgres psql -c "CREATE DATABASE icondenim_store;"
+cp BE/.env.example BE/.env
+(cd BE && npm install) && (cd FE && npm install)
+```
+
+```bash
+# 2. Chạy đồng thời cả Backend (5000) và Frontend (5173)
+(cd BE && npm run dev) & (cd FE && npm run dev)
+```
+
+---
+
+## 4. Thông tin truy cập sau khi chạy
 
 | Thành phần | Đường dẫn | Ghi chú |
 | :--- | :--- | :--- |
-| **Giao diện Website (FE)** | `http://localhost:5173` | Trang mua sắm khách hàng & trang Admin |
+| **Giao diện Website (FE)** | `http://localhost:5173` | Trang mua sắm khách hàng & quản trị Admin |
 | **API Backend (BE)** | `http://localhost:5000` | Máy chủ RESTful API |
-| **Kiểm tra trạng thái API** | `http://localhost:5000/api/health` | Trả về `{"status":"ok",...}` nếu server hoạt động |
+| **Kiểm tra trạng thái API** | `http://localhost:5000/api/health` | Trả về `{"status":"ok",...}` khi server hoạt động |
 
 **Tài khoản Quản trị viên (Admin) mặc định:**
 - **Email:** `admin@store.com`
 - **Mật khẩu:** `admin123`
-- Sau khi đăng nhập Admin, bấm mục **⚙️ QUẢN TRỊ ADMIN** trên thanh menu (hoặc truy cập `http://localhost:5173/admin`) để quản lý sản phẩm và duyệt đơn hàng.
+- Sau khi đăng nhập Admin, chọn mục **⚙️ QUẢN TRỊ ADMIN** trên thanh menu (hoặc vào `http://localhost:5173/admin`) để quản lý sản phẩm và duyệt đơn hàng.
 
 ---
 
-## 8. Kết nối & Xem dữ liệu bằng DBeaver
+## 5. Kết nối & Xem dữ liệu trên DBeaver
 
 1. Mở **DBeaver** → bấm **New Database Connection** (`Ctrl + Shift + N`).
 2. Chọn **PostgreSQL** → bấm **Next**.
-3. Điền thông số:
+3. Nhập thông số:
    - **Host:** `localhost`
    - **Port:** `5432`
    - **Database:** `icondenim_store`
    - **Username:** `postgres`
    - **Password:** `postgres`
-4. Bấm **Test Connection** (nếu được hỏi tải Driver PostgreSQL thì chọn **Download**) → thấy **Connected** → bấm **Finish**.
-5. Mở theo đường dẫn: `icondenim_store` → `Schemas` → `public` → `Tables` để xem 5 bảng dữ liệu (`users`, `categories`, `products`, `orders`, `order_items`).
+4. Bấm **Test Connection** (nếu hiện yêu cầu tải Driver thì bấm **Download**) → thấy **Connected** → bấm **Finish**.
+5. Mở nhánh `icondenim_store` → `Schemas` → `public` → `Tables` để xem 5 bảng: `users`, `categories`, `products`, `orders`, `order_items`.
 
 ---
 
-## 9. Lệnh kiểm tra & Xử lý các lỗi thường gặp
+## 6. Những lần chạy tiếp theo (Sau khi đã cài xong)
 
-### Lệnh kiểm tra nhanh trước khi nộp/báo cáo
+Từ lần thứ 2 trở đi, bạn **không cần** clone hay `npm install` nữa, chỉ cần đứng tại thư mục `Store/` và chạy:
+
 ```bash
-# Kiểm tra cú pháp toàn bộ Backend
-cd BE && node --check index.js && node --check src/db.js
+# Bật PostgreSQL (nếu máy vừa khởi động lại)
+sudo systemctl start postgresql
 
-# Kiểm tra build Frontend không lỗi
-cd FE && npm run build
+# Terminal 1: Chạy Backend
+cd BE && npm run dev
+
+# Terminal 2: Chạy Frontend
+cd FE && npm run dev
 ```
 
-### Một số lỗi thường gặp và cách sửa
-1. **Lỗi `connect ECONNREFUSED 127.0.0.1:5432`:**
-   - Nguyên nhân: Dịch vụ PostgreSQL chưa được bật.
-   - Cách sửa: Chạy `sudo systemctl start postgresql` rồi khởi động lại Backend.
-2. **Lỗi `database "icondenim_store" does not exist`:**
-   - Nguyên nhân: Chưa tạo database.
-   - Cách sửa: Chạy `sudo -u postgres psql -c "CREATE DATABASE icondenim_store;"`.
-3. **Lỗi `password authentication failed for user "postgres"`:**
-   - Nguyên nhân: Mật khẩu trong `BE/.env` không khớp với mật khẩu PostgreSQL trên máy.
-   - Cách sửa: Chạy `sudo -u postgres psql -c "ALTER USER postgres WITH PASSWORD 'postgres';"` hoặc sửa `PGPASSWORD` trong `BE/.env`.
-4. **Lỗi `EADDRINUSE :::5000` hoặc `Port 5173 is in use`:**
-   - Nguyên nhân: Đã có một cửa sổ Terminal khác đang chạy sẵn Backend/Frontend rồi.
-   - Cách sửa: Tắt Terminal cũ bằng `Ctrl + C` trước khi chạy lại.
-5. **Cách dừng Server:**
-   - Tại cửa sổ Terminal đang chạy BE hoặc FE, nhấn tổ hợp phím `Ctrl + C`.
+---
+
+## 7. Xử lý các lỗi thường gặp
+
+1. **`connect ECONNREFUSED 127.0.0.1:5432`**: Dịch vụ PostgreSQL chưa bật → chạy `sudo systemctl start postgresql` rồi khởi động lại Backend.
+2. **`database "icondenim_store" does not exist`**: Chưa tạo database → chạy `sudo -u postgres psql -c "CREATE DATABASE icondenim_store;"`.
+3. **`password authentication failed for user "postgres"`**: Mật khẩu trong `BE/.env` không khớp PostgreSQL → chạy `sudo -u postgres psql -c "ALTER USER postgres WITH PASSWORD 'postgres';"` hoặc sửa `PGPASSWORD` trong `BE/.env`.
+4. **`EADDRINUSE :::5000` hoặc `Port 5173 is in use`**: Đã có Terminal khác đang chạy server → tắt Terminal cũ bằng `Ctrl + C`.
+5. **Cách dừng Server:** Nhấn `Ctrl + C` tại cửa sổ Terminal đang chạy Backend / Frontend.
